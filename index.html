@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Couple Budget Planner 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://togetherjs.com/togetherjs-min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-14">
+  <header class="bg-blue-600 text-white p-6 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+      <div>
+        <h1 class="text-2xl font-bold">📊 Couple Budget Planner 2026</h1>
+        <p class="text-sm opacity-80">Edit, auto-save, and share across laptop + phone</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="copyShareBtn" class="bg-white text-blue-700 font-semibold py-2 px-4 rounded-lg hover:bg-blue-50 transition">Copy Snapshot Link</button>
+        <button id="downloadBtn" class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-400 transition">Export JSON</button>
+        <label class="bg-slate-900/20 text-white font-semibold py-2 px-4 rounded-lg hover:bg-slate-900/30 transition cursor-pointer">
+          Import JSON
+          <input id="importFile" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 md:px-6 mt-6 space-y-6">
+    <section class="bg-white rounded-2xl shadow p-4 md:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-lg">Realtime Collaboration (Ready to Use)</h2>
+          <p class="text-sm text-slate-500">Start a live session, share the invite link, and edit together instantly.</p>
+        </div>
+        <p id="syncStatus" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-100 text-slate-600 w-fit">Offline / Local Only</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <button id="startLiveBtn" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500">Start Live Session</button>
+        <button id="stopLiveBtn" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300">End Live Session</button>
+        <button id="copyInviteBtn" class="px-4 py-2 rounded-lg bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200">Copy Invite Link</button>
+      </div>
+      <p class="text-xs text-slate-500">Note: while live mode is active, updates sync across both devices in near real time.</p>
+      <ol class="text-xs text-slate-600 list-decimal list-inside space-y-1">
+        <li>Click <strong>Start Live Session</strong>.</li>
+        <li>Click <strong>Copy Invite Link</strong> and send it to your partner.</li>
+        <li>Keep both tabs open and edit together.</li>
+      </ol>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow p-4 md:p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-lg">Budget Profiles</h2>
+          <p class="text-sm text-slate-500">Each profile has separate numbers for easier couple planning.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="profileYou" class="profile-btn px-4 py-2 rounded-lg font-semibold bg-blue-600 text-white">Me</button>
+          <button id="profilePartner" class="profile-btn px-4 py-2 rounded-lg font-semibold bg-slate-200 text-slate-700">Partner</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <p class="text-xs font-bold text-slate-400 uppercase">Total Income</p>
+        <p id="incomeTotal" class="text-2xl font-bold mt-1">RM 0.00</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <p class="text-xs font-bold text-slate-400 uppercase">Total Expenses</p>
+        <p id="expenseTotal" class="text-2xl font-bold mt-1 text-red-500">RM 0.00</p>
+      </div>
+      <div class="bg-blue-600 p-5 rounded-2xl shadow text-white">
+        <p class="text-xs font-bold opacity-80 uppercase">Monthly Balance</p>
+        <p id="balanceTotal" class="text-2xl font-bold mt-1">RM 0.00</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <p class="text-xs font-bold text-slate-400 uppercase">Savings Rate</p>
+        <p id="savingRate" class="text-2xl font-bold mt-1 text-emerald-600">0%</p>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow p-4 md:p-6">
+      <h2 class="font-bold text-lg mb-4">Income</h2>
+      <div id="incomeRows" class="space-y-3"></div>
+      <button id="addIncomeBtn" class="mt-4 px-4 py-2 rounded-lg bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200">+ Add Income Row</button>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow p-4 md:p-6">
+      <h2 class="font-bold text-lg mb-4">Expenses / Commitments</h2>
+      <div id="expenseRows" class="space-y-3"></div>
+      <button id="addExpenseBtn" class="mt-4 px-4 py-2 rounded-lg bg-red-100 text-red-700 font-semibold hover:bg-red-200">+ Add Expense Row</button>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl shadow p-4 md:p-6">
+        <h2 class="font-bold text-lg mb-4">Expense Breakdown</h2>
+        <canvas id="budgetChart"></canvas>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4 md:p-6 space-y-3">
+        <h2 class="font-bold text-lg">Couple Summary</h2>
+        <p class="text-sm text-slate-600">These values combine both <strong>Me</strong> and <strong>Partner</strong>.</p>
+        <div class="p-4 rounded-xl bg-slate-50 border">
+          <p class="text-sm">Combined Income: <strong id="combinedIncome">RM 0.00</strong></p>
+          <p class="text-sm">Combined Expenses: <strong id="combinedExpense">RM 0.00</strong></p>
+          <p class="text-sm">Combined Balance: <strong id="combinedBalance">RM 0.00</strong></p>
+        </div>
+        <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400 text-xs text-yellow-800 rounded-r-lg">
+          Realtime tip: click <strong>Start Live Session</strong>, then <strong>Copy Invite Link</strong> and share it with your partner.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="rowTemplate">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-3 items-center">
+      <input type="text" class="category md:col-span-7 border rounded-lg px-3 py-2" placeholder="Category" />
+      <input type="number" min="0" step="0.01" class="amount md:col-span-4 border rounded-lg px-3 py-2" placeholder="Amount (RM)" />
+      <button type="button" class="remove-row md:col-span-1 bg-slate-200 hover:bg-slate-300 rounded-lg px-3 py-2 font-semibold">✕</button>
+    </div>
+  </template>
+
+  <script>
+    const STORAGE_KEY = 'budget-couple-2026-v1';
+
+    const defaultData = {
+      activeProfile: 'you',
+      profiles: {
+        you: {
+          income: [
+            { category: 'Net Salary', amount: 2561.05 }
+          ],
+          expense: [
+            { category: 'Groceries & Meals', amount: 750 },
+            { category: 'Fuel', amount: 300 },
+            { category: 'ASNB Savings', amount: 250 },
+            { category: 'Rent', amount: 210 },
+            { category: 'Myvi Fund', amount: 200 },
+            { category: 'Parents', amount: 100 },
+            { category: 'Toll', amount: 60 },
+            { category: 'Miscellaneous', amount: 60 },
+            { category: 'Internet', amount: 25 }
+          ]
+        },
+        partner: {
+          income: [{ category: 'Partner Net Salary', amount: 0 }],
+          expense: [{ category: 'Partner Commitments', amount: 0 }]
+        }
+      }
+    };
+
+    window.TogetherJSConfig_suppressJoinConfirmation = true;
+    window.TogetherJSConfig_disableWebRTC = false;
+
+    let appState = loadState();
+    let chart;
+    let syncConnected = false;
+    let isApplyingRemoteState = false;
+    let syncTimer = null;
+    const clientId = `client-${Math.random().toString(36).slice(2)}`;
+
+    const incomeRowsEl = document.getElementById('incomeRows');
+    const expenseRowsEl = document.getElementById('expenseRows');
+    const rowTemplate = document.getElementById('rowTemplate');
+
+    const profileYouBtn = document.getElementById('profileYou');
+    const profilePartnerBtn = document.getElementById('profilePartner');
+    const syncStatusEl = document.getElementById('syncStatus');
+
+    const currency = new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR' });
+
+    init();
+
+    function init() {
+      hydrateFromSharedUrl();
+      bindTopActions();
+      setupRealtimeHooks();
+      renderAll();
+      updateSyncStatus();
+      window.addEventListener('popstate', () => {
+        hydrateFromSharedUrl();
+        renderAll();
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return normalizeState(parsed);
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      queueRealtimeBroadcast();
+    }
+
+    function normalizeState(state) {
+      const base = structuredClone(defaultData);
+      if (!state || typeof state !== 'object') return base;
+      const normalized = {
+        activeProfile: state.activeProfile === 'partner' ? 'partner' : 'you',
+        profiles: {
+          you: sanitizeProfile(state.profiles?.you, base.profiles.you),
+          partner: sanitizeProfile(state.profiles?.partner, base.profiles.partner)
+        }
+      };
+      return normalized;
+    }
+
+    function sanitizeProfile(profile, fallback) {
+      const result = {
+        income: sanitizeRows(profile?.income, fallback.income),
+        expense: sanitizeRows(profile?.expense, fallback.expense)
+      };
+      return result;
+    }
+
+    function sanitizeRows(rows, fallbackRows) {
+      if (!Array.isArray(rows) || !rows.length) return structuredClone(fallbackRows);
+      return rows.map((row) => ({
+        category: String(row?.category ?? '').trim() || 'Category',
+        amount: Number.isFinite(Number(row?.amount)) ? Number(row.amount) : 0
+      }));
+    }
+
+    function bindTopActions() {
+      profileYouBtn.addEventListener('click', () => switchProfile('you'));
+      profilePartnerBtn.addEventListener('click', () => switchProfile('partner'));
+
+      document.getElementById('addIncomeBtn').addEventListener('click', () => {
+        currentProfile().income.push({ category: 'New Income', amount: 0 });
+        saveState();
+        renderRows();
+        renderSummary();
+      });
+
+      document.getElementById('addExpenseBtn').addEventListener('click', () => {
+        currentProfile().expense.push({ category: 'New Expense', amount: 0 });
+        saveState();
+        renderRows();
+        renderSummary();
+      });
+
+      document.getElementById('copyShareBtn').addEventListener('click', copyShareLink);
+      document.getElementById('downloadBtn').addEventListener('click', exportJson);
+      document.getElementById('importFile').addEventListener('change', importJson);
+      document.getElementById('startLiveBtn').addEventListener('click', startLiveSession);
+      document.getElementById('stopLiveBtn').addEventListener('click', stopLiveSession);
+      document.getElementById('copyInviteBtn').addEventListener('click', copyInviteLink);
+    }
+
+    function switchProfile(profile) {
+      appState.activeProfile = profile;
+      saveState();
+      renderAll();
+    }
+
+    function currentProfile() {
+      return appState.profiles[appState.activeProfile];
+    }
+
+    function renderAll() {
+      renderProfileButtons();
+      renderRows();
+      renderSummary();
+      renderChart();
+    }
+
+    function renderProfileButtons() {
+      const isYou = appState.activeProfile === 'you';
+      styleProfileButton(profileYouBtn, isYou);
+      styleProfileButton(profilePartnerBtn, !isYou);
+    }
+
+    function styleProfileButton(button, isActive) {
+      button.className = isActive
+        ? 'profile-btn px-4 py-2 rounded-lg font-semibold bg-blue-600 text-white'
+        : 'profile-btn px-4 py-2 rounded-lg font-semibold bg-slate-200 text-slate-700';
+    }
+
+    function renderRows() {
+      incomeRowsEl.innerHTML = '';
+      expenseRowsEl.innerHTML = '';
+
+      currentProfile().income.forEach((row, index) => {
+        incomeRowsEl.appendChild(buildRow(row, 'income', index));
+      });
+
+      currentProfile().expense.forEach((row, index) => {
+        expenseRowsEl.appendChild(buildRow(row, 'expense', index));
+      });
+    }
+
+    function buildRow(row, type, index) {
+      const node = rowTemplate.content.firstElementChild.cloneNode(true);
+      const categoryEl = node.querySelector('.category');
+      const amountEl = node.querySelector('.amount');
+      const removeEl = node.querySelector('.remove-row');
+
+      categoryEl.value = row.category;
+      amountEl.value = Number(row.amount);
+
+      categoryEl.addEventListener('input', (event) => {
+        currentProfile()[type][index].category = event.target.value;
+        saveState();
+        renderChart();
+      });
+
+      amountEl.addEventListener('input', (event) => {
+        const value = Number(event.target.value);
+        currentProfile()[type][index].amount = Number.isFinite(value) ? value : 0;
+        saveState();
+        renderSummary();
+        if (type === 'expense') renderChart();
+      });
+
+      removeEl.addEventListener('click', () => {
+        currentProfile()[type].splice(index, 1);
+        if (!currentProfile()[type].length) {
+          currentProfile()[type].push({ category: 'Category', amount: 0 });
+        }
+        saveState();
+        renderAll();
+      });
+
+      return node;
+    }
+
+    function sumRows(rows) {
+      return rows.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    function renderSummary() {
+      const profile = currentProfile();
+      const incomeTotal = sumRows(profile.income);
+      const expenseTotal = sumRows(profile.expense);
+      const balance = incomeTotal - expenseTotal;
+      const savingRate = incomeTotal > 0 ? (balance / incomeTotal) * 100 : 0;
+
+      document.getElementById('incomeTotal').textContent = currency.format(incomeTotal);
+      document.getElementById('expenseTotal').textContent = currency.format(expenseTotal);
+      document.getElementById('balanceTotal').textContent = currency.format(balance);
+      document.getElementById('savingRate').textContent = `${savingRate.toFixed(1)}%`;
+
+      const combinedIncome = sumRows(appState.profiles.you.income) + sumRows(appState.profiles.partner.income);
+      const combinedExpense = sumRows(appState.profiles.you.expense) + sumRows(appState.profiles.partner.expense);
+      const combinedBalance = combinedIncome - combinedExpense;
+
+      document.getElementById('combinedIncome').textContent = currency.format(combinedIncome);
+      document.getElementById('combinedExpense').textContent = currency.format(combinedExpense);
+      document.getElementById('combinedBalance').textContent = currency.format(combinedBalance);
+    }
+
+    function renderChart() {
+      const profile = currentProfile();
+      const labels = profile.expense.map((item) => item.category || 'Category');
+      const data = profile.expense.map((item) => Number(item.amount) || 0);
+
+      const colors = ['#3B82F6', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444', '#94A3B8', '#22C55E', '#0EA5E9', '#F97316', '#14B8A6'];
+
+      const chartData = {
+        labels,
+        datasets: [{
+          data,
+          backgroundColor: labels.map((_, i) => colors[i % colors.length]),
+          borderWidth: 0
+        }]
+      };
+
+      if (chart) {
+        chart.data = chartData;
+        chart.update();
+        return;
+      }
+
+      const ctx = document.getElementById('budgetChart').getContext('2d');
+      chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: chartData,
+        options: {
+          plugins: { legend: { position: 'bottom' } },
+          cutout: '64%'
+        }
+      });
+    }
+
+    function updateSyncStatus() {
+      if (syncConnected) {
+        syncStatusEl.className = 'text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-100 text-emerald-700 w-fit';
+        syncStatusEl.textContent = 'Realtime ON';
+        return;
+      }
+      syncStatusEl.className = 'text-xs font-semibold px-3 py-2 rounded-lg bg-slate-100 text-slate-600 w-fit';
+      syncStatusEl.textContent = 'Offline / Local Only';
+    }
+
+    function setupRealtimeHooks() {
+      if (typeof TogetherJS !== 'function') return;
+
+      TogetherJS.on('ready', () => {
+        syncConnected = true;
+        updateSyncStatus();
+        broadcastState(true);
+      });
+
+      TogetherJS.on('close', () => {
+        syncConnected = false;
+        updateSyncStatus();
+      });
+
+      TogetherJS.hub.on('budget-state', (msg) => {
+        if (!msg || !msg.state || msg.clientId === clientId) return;
+        isApplyingRemoteState = true;
+        appState = normalizeState(msg.state);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        renderAll();
+        isApplyingRemoteState = false;
+      });
+    }
+
+    function startLiveSession() {
+      if (typeof TogetherJS !== 'function') {
+        alert('Live session service is not available right now.');
+        return;
+      }
+      TogetherJS(this);
+    }
+
+    function stopLiveSession() {
+      if (typeof TogetherJS === 'function' && TogetherJS.running) {
+        TogetherJS();
+      }
+    }
+
+    function queueRealtimeBroadcast() {
+      if (!syncConnected || isApplyingRemoteState) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => broadcastState(false), 180);
+    }
+
+    function broadcastState(force) {
+      if (!syncConnected || typeof TogetherJS !== 'function' || !TogetherJS.running) return;
+      TogetherJS.send({
+        type: 'budget-state',
+        state: appState,
+        force: Boolean(force),
+        clientId
+      });
+    }
+
+    async function copyInviteLink() {
+      if (typeof TogetherJS !== 'function' || !TogetherJS.running) {
+        alert('Start a live session first, then copy the invite link.');
+        return;
+      }
+
+      const inviteUrl = typeof TogetherJS.shareUrl === 'function' ? TogetherJS.shareUrl() : location.href;
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        alert('Invite link copied. Send it to your partner to join live editing.');
+      } catch {
+        prompt('Copy this invite link:', inviteUrl);
+      }
+    }
+
+    function encodeState(state) {
+      const json = JSON.stringify(state);
+      return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeState(encoded) {
+      const padded = encoded.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((encoded.length + 3) % 4);
+      const json = decodeURIComponent(escape(atob(padded)));
+      return JSON.parse(json);
+    }
+
+    async function copyShareLink() {
+      const encoded = encodeState(appState);
+      const url = `${location.origin}${location.pathname}?data=${encoded}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert('Budget snapshot link copied.');
+      } catch {
+        prompt('Copy this link:', url);
+      }
+    }
+
+    function hydrateFromSharedUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const shared = params.get('data');
+      if (!shared) return;
+      try {
+        appState = normalizeState(decodeState(shared));
+        saveState();
+      } catch {
+        console.warn('Invalid data link.');
+      }
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'couple-budget-2026.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          appState = normalizeState(parsed);
+          saveState();
+          renderAll();
+          alert('Import successful. Budget data has been updated.');
+        } catch {
+          alert('Invalid JSON file. Please try again.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
