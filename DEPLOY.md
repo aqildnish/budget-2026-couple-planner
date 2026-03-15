@@ -17,6 +17,22 @@ Already included:
 
 After that, every push to `main` auto-deploys your site for free.
 
+## Update Flow (Auto-Update Site)
+
+Any time you change `index.html` (or any file), push to `main` and the live site updates automatically.
+
+### Windows (easiest)
+Run:
+
+`publish-update.bat "your update message"`
+
+### Bash / Git Bash
+Run:
+
+`bash publish-update.sh "your update message"`
+
+Then wait about 1-2 minutes and refresh the live URL.
+
 ## Option 2: Netlify (Free)
 
 Already included:
